@@ -8,10 +8,46 @@
 #define YAHTZEE_H
 
 /**
+ * @brief Structure to hold a Yahtzee scorecard.
+ *
+ * Each member represents a category in Yahtzee.
+ * - Signed integer members are initialized to -1 to indicate "unused".
+ * - Unsigned integer members track totals and subtotals.
+ */
+typedef struct {
+    int aces;                       /**< Score for Aces category (-1 if unused) */
+    int twos;                       /**< Score for Twos category (-1 if unused) */
+    int threes;                     /**< Score for Threes category (-1 if unused) */
+    int fours;                      /**< Score for Fours category (-1 if unused) */
+    int fives;                      /**< Score for Fives category (-1 if unused) */
+    int sixes;                      /**< Score for Sixes category (-1 if unused) */
+    unsigned int upper_subtotal;    /**< Sum of upper section scores */
+    unsigned int upper_bonus;       /**< Upper section bonus (if applicable) */
+    int three_of_a_kind;            /**< Score for Three of a Kind (-1 if unused) */
+    int four_of_a_kind;             /**< Score for Four of a Kind (-1 if unused) */
+    int full_house;                 /**< Score for Full House (-1 if unused) */
+    int small_straight;             /**< Score for Small Straight (-1 if unused) */
+    int large_straight;             /**< Score for Large Straight (-1 if unused) */
+    int yahtzee;                    /**< Score for Yahtzee (-1 if unused) */
+    int chance;                     /**< Score for Chance (-1 if unused) */
+    unsigned int upper_total;       /**< Upper section total (subtotal + bonus) */
+    unsigned int lower_total;       /**< Lower section total */
+    unsigned int grand_total;       /**< Grand total of the scorecard */
+} scorecard_type;
+
+
+/**
  * @brief Prints out the values of the dice.
  * @param dice An array of 5 dice values.
  */
 void display_dice(const unsigned int* dice);
+
+/**
+ * @brief Displays the game title, rules, and a greeting message.
+ * This function prints a formatted title screen for the Yahtzee game.
+ * It includes a header, a list of basic rules, and a personalized greeting message. The output is purely visual.
+ */
+void display_title();
 
 /**
  * @brief prompts the user to ask if they'd like to roll again (R) or stop rolling (S).
@@ -47,5 +83,39 @@ void roll_selected_dice(unsigned int* dice, const bool* selections);
  * @param dice an array of 5 dice values
  */
 void roll_dice(unsigned int* dice);
+
+/**
+ * @brief Initializes all fields of a scorecard structure.
+ * @param scorecard a pointer to a scorecard_type structure that will be initialized.
+ */
+void init_scorecard(scorecard_type* scorecard);
+
+/**
+ * @brief Displays the player's scorecard in a formatted layout.
+ * @param scorecard a pointer to the current scorecard containing score values.
+ */
+void display_scorecard(const scorecard_type* scorecard);
+
+/**
+ * @brief Prompts the user to choose a scoring category that hasn't been used yet.
+ * @param scorecard a pointer to the player's scorecard.
+ * @return the validated choice that represents the scoring category.
+ */
+char get_scorecard_choice(const scorecard_type* scorecard);
+
+/**
+ * @brief Updates the scorecard based on the user's chosen scoring category.
+ * @param scorecard a pointer to the scorecard_type structure being updated.
+ * @param scorecard_choice a character representing the category the player selected (e.g., '1', 'T', 'Y')
+ * @param dice pointer to an array of 5 dice values.
+ */
+void update_scorecard(scorecard_type* scorecard, char scorecard_choice, unsigned int* dice);
+
+/**
+ * @brief Determines whether all scorecard categories have been used.
+ * @param scorecard a pointer to the scorecard_type structure containing category values
+ * @return true if every category has been used (no category equals -1), false otherwise.
+ */
+bool scorecard_is_full(const scorecard_type* scorecard);
 
 #endif

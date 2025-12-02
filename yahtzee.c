@@ -7,11 +7,15 @@
 #include <stdlib.h>
 #include <stdbool.h>
 #include <time.h>
-#include "yahtzee.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
 
+#include "yahtzee.h"
+
+/**
+ * @brief Number of dice used in the Yahtzee game.
+ */
 #define NUM_DICE 5
 
 /**
@@ -20,18 +24,52 @@
  */
 int main() {
     unsigned int dice[NUM_DICE];
+    scorecard_type scorecard;
+    char scorecard_choice;
 
     srand(time(NULL));
+    init_scorecard(&scorecard);
+    display_title();
 
-    roll_dice(dice);
+    display_scorecard(&scorecard);
+    // to play 13 rounds
+    while (!scorecard_is_full(&scorecard)) {
+        // roll the dice
+        roll_dice(dice);
+        // get the user's scoring choice
+        scorecard_choice = get_scorecard_choice(&scorecard);
+        // update the scorecard
+        update_scorecard(&scorecard, scorecard_choice, dice);
+        // display the scorecard
+        display_scorecard(&scorecard);
+    }
 }
 
+void display_title() {
+    printf("\n");
+    printf("╔═══════════════════════════════════════════════════════════════╗\n");
+    printf("║                                                               ║\n");
+    printf("║   ██    ██  █████  ██   ██ ████████ ███████ ███████ ███████   ║\n");
+    printf("║    ██  ██  ██   ██ ██   ██    ██       ███  ██      ██        ║\n");
+    printf("║     ████   ███████ ███████    ██      ███   █████   █████     ║\n");
+    printf("║      ██    ██   ██ ██   ██    ██     ███    ██      ██        ║\n");
+    printf("║      ██    ██   ██ ██   ██    ██    ███████ ███████ ███████   ║\n");
+    printf("║                                                               ║\n");
+    printf("╚═══════════════════════════════════════════════════════════════╝\n\n");
+    printf("hello :) - shannon\n\n");
+    printf(" - Roll 5 dice each turn.\n");
+    printf(" - You may reroll any dice up to two times.\n");
+    printf(" - Choose one category to score each round.\n");
+    printf(" - Each category can be used only once.\n");
+    printf(" - Highest total score wins!\n");
+    printf("═══════════════════════════════════════════════════════════════\n");
+}
 void display_dice(const unsigned int* dice) {
     // [
     printf("\nYou rolled [");
     for (size_t i = 0; i < NUM_DICE; i++){
         // print the value at that index
-        printf("%u",dice[i]);
+        printf("%u", dice[i]);
 
         // for i = 4 don't print ',' after
         if (i < NUM_DICE - 1){
@@ -89,7 +127,6 @@ bool get_roll_again_choice() {
 }
 
 void get_roll_again_selections(const unsigned int* dice, bool* selections) {
-
     // for loop to set the all the values in the selections array to false
     // set selections[i] = false
     for (size_t i = 0; i < NUM_DICE; i++){
@@ -122,9 +159,7 @@ void get_roll_again_selections(const unsigned int* dice, bool* selections) {
 
         // check each character typed
         for (size_t i = 0; i < strlen(buffer); i++) {
-
             char letter = toupper(buffer[i]);
-
             if (letter == 'A') {
                 selections[0] = true;
             }
@@ -161,7 +196,6 @@ void roll_one_die(unsigned int* dice, size_t index) {
 }
 
 void roll_selected_dice(unsigned int* dice, const bool* selections) {
-
     // loop over every index in the array of 5 boolean values
     for (size_t i = 0; i < NUM_DICE; i++) {
         // if at any index, the values is true
@@ -173,12 +207,9 @@ void roll_selected_dice(unsigned int* dice, const bool* selections) {
 }
 
 void roll_dice(unsigned int* dice) {
-
     bool selections[NUM_DICE];
-
     // roll again from the get_roll_again_choice function
     bool roll_again;
-
     // roll all dice
     for (size_t i = 0; i < NUM_DICE; i++) {
         dice[i] = rand() % 6 + 1;
@@ -189,9 +220,7 @@ void roll_dice(unsigned int* dice) {
 
     // up to 2 more rolls
     for (size_t round = 2; round < 4; round++) {
-
         roll_again = get_roll_again_choice();
-
         if (!roll_again) {
             return;
         }
@@ -208,4 +237,415 @@ void roll_dice(unsigned int* dice) {
         // display the dice values
         display_dice(dice);
     }
+}
+
+// init_scorecard accepts a pointer to a scorecard structure, and initializes the scorecard.
+void init_scorecard(scorecard_type* scorecard) {
+    //The signed integer members should all be initialized to -1 (to indicate "unused");
+    scorecard->aces = -1;
+    scorecard->twos = -1;
+    scorecard->threes = -1;
+    scorecard->fours = -1;
+    scorecard->fives = -1;
+    scorecard->sixes = -1;
+    scorecard->three_of_a_kind = -1;
+    scorecard->four_of_a_kind = -1;
+    scorecard->full_house = -1;
+    scorecard->small_straight = -1;
+    scorecard->large_straight = -1;
+    scorecard->yahtzee = -1;
+    scorecard->chance = -1;
+
+    // the unsigned integer members should all be initialized to zero.
+    scorecard->upper_subtotal = 0;
+    scorecard->upper_bonus = 0;
+    scorecard->upper_total = 0;
+    scorecard->lower_total = 0;
+    scorecard->grand_total = 0;
+}
+
+// display_scorecard accepts a pointer to a scorecard structure (that it cannot modify),
+// and prints the scorecard (including actual score values) to standard output.
+void display_scorecard(const scorecard_type* scorecard) {
+    //printf("%c    %-16s $4d\n", '2', "TWOS", 4);
+    printf("\n");
+    printf("╔══════════════════════════════╗\n");
+    printf("║          SCORECARD           ║\n");
+    printf("╚══════════════════════════════╝\n");
+    // upper section
+    // Show menu key '1', label, and a '-' for no score
+    // Check if Aces is unfilled (-1 means unassigned)
+    if (scorecard->aces == -1) {
+        printf("%c    %-16s -\n", '1', "Aces");
+    }
+    // Print aligned label and the stored score
+    else {
+        printf("     %-13s %4d\n", "Aces", scorecard->aces);
+    }
+
+    if (scorecard->twos == -1) {
+        printf("%c    %-16s -\n", '2', "Twos");
+    }
+    else {
+        printf("     %-13s %4d\n", "Twos", scorecard->twos);
+    }
+
+    if (scorecard->threes == -1) {
+        printf("%c    %-16s -\n", '3', "Threes");
+    }
+    else {
+        printf("     %-13s %4d\n", "Threes", scorecard->threes);
+    }
+
+    if (scorecard->fours == -1) {
+        printf("%c    %-16s -\n", '4', "Fours");
+    }
+    else {
+        printf("     %-13s %4d\n", "Fours", scorecard->fours);
+    }
+
+    if (scorecard->fives == -1) {
+        printf("%c    %-16s -\n", '5', "Fives");
+    }
+    else {
+        printf("     %-13s %4d\n", "Fives", scorecard->fives);
+    }
+
+    if (scorecard->sixes == -1) {
+        printf("%c    %-16s -\n", '6', "Sixes");
+    }
+    else {
+        printf("     %-13s %4d\n", "Sixes", scorecard->sixes);
+    }
+
+    printf("---------------------------------\n");
+    printf("     %-13s %4u\n", "Subtotal", scorecard->upper_subtotal);
+    printf("     %-13s %4u\n", "Bonus", scorecard->upper_bonus);
+    printf("---------------------------------\n");
+
+    // lower section
+    if (scorecard->three_of_a_kind == -1) {
+        printf("%c    %-16s -\n", 'T', "3 of a kind");
+    }
+    else {
+        printf("     %-13s %4d\n", "3 of a kind", scorecard->three_of_a_kind);
+    }
+
+    if (scorecard->four_of_a_kind == -1) {
+        printf("%c    %-16s -\n", 'F', "4 of a kind");
+    }
+    else {
+        printf("     %-13s %4d\n", "4 of a kind", scorecard->four_of_a_kind);
+    }
+
+    if (scorecard->full_house == -1) {
+        printf("%c    %-16s -\n", 'H', "Full house");
+    }
+    else {
+        printf("     %-13s %4d\n", "Full house", scorecard->full_house);
+    }
+
+    if (scorecard->small_straight == -1) {
+        printf("%c    %-16s -\n", 'S', "Small straight");
+    }
+    else {
+        printf("     %-13s %4d\n", "Small straight", scorecard->small_straight);
+    }
+
+    if (scorecard->large_straight == -1) {
+        printf("%c    %-16s -\n", 'L', "Large straight");
+    }
+    else {
+        printf("     %-13s %4d\n", "Large straight", scorecard->large_straight);
+    }
+
+    if (scorecard->yahtzee == -1) {
+        printf("%c    %-16s -\n", 'Y', "Yahtzee");
+    }
+    else {
+        printf("     %-13s %4d\n", "Yahtzee", scorecard->yahtzee);
+    }
+
+    if (scorecard->chance == -1) {
+        printf("%c    %-16s -\n", 'C', "Chance");
+    }
+    else {
+        printf("     %-13s %4d\n", "Chance", scorecard->chance);
+    }
+
+    printf("---------------------------------\n");
+    printf("---------------------------------\n");
+    printf("     %-13s %4u\n", "Upper total", scorecard->upper_total);
+    printf("     %-13s %4u\n", "Lower total", scorecard->lower_total);
+    printf("     %-13s %4u\n", "Grand total", scorecard->grand_total);
+    printf("\n");
+}
+
+// get_scorecard_choice accepts a pointer to a scorecard structure,
+// uses it to determine which scorecard choices are not yet used (i.e., still have a value of -1), and
+// then prompts the user to enter a still-possible scoring choice.
+// If the user enters an invalid choice (whether it is a bogus character/string,
+// or simply an already-used category), the function should prompt the user to try again.
+// The method should ultimately return the character corresponding to the scorecard choice (e.g., '2' for "twos",
+// 'S' for "small straight").
+char get_scorecard_choice(const scorecard_type* scorecard) {
+    char input_buffer[255];
+    bool valid_choice = false;
+    char choice;
+
+    // Loop until the user enters a valid, unused category.
+    while (!valid_choice) {
+        // print the prompt with available choices
+        printf("\nEnter your scoring category (");
+
+        // print each available choice
+        // Helper to format commas between category options
+        bool first = true;
+
+        if (scorecard->aces == -1) {
+            // Aces unused?
+            // Print comma if not first item
+            if (!first) printf(", ");
+            // Display category key.
+            printf("1");
+            // Mark that first item has been printed
+            first = false;
+        }
+        if (scorecard->twos == -1) {
+            if (!first) printf(", ");
+            printf("2");
+            first = false;
+        }
+        if (scorecard->threes == -1) {
+            if (!first) printf(", ");
+            printf("3");
+            first = false;
+        }
+        if (scorecard->fours == -1) {
+            if (!first) printf(", ");
+            printf("4");
+            first = false;
+        }
+        if (scorecard->fives == -1) {
+            if (!first) printf(", ");
+            printf("5");
+            first = false;
+        }
+        if (scorecard->sixes == -1) {
+            if (!first) printf(", ");
+            printf("6");
+            first = false;
+        }
+        if (scorecard->three_of_a_kind == -1) {
+            if (!first) printf(", ");
+            printf("T");
+            first = false;
+        }
+        if (scorecard->four_of_a_kind == -1) {
+            if (!first) printf(", ");
+            printf("F");
+            first = false;
+        }
+        if (scorecard->full_house == -1) {
+            if (!first) printf(", ");
+            printf("H");
+            first = false;
+        }
+        if (scorecard->small_straight == -1) {
+            if (!first) printf(", ");
+            printf("S");
+            first = false;
+        }
+        if (scorecard->large_straight == -1) {
+            if (!first) printf(", ");
+            printf("L");
+            first = false;
+        }
+        if (scorecard->yahtzee == -1) {
+            if (!first) printf(", ");
+            printf("Y");
+            first = false;
+        }
+        if (scorecard->chance == -1) {
+            if (!first) printf(", ");
+            printf("C");
+            first = false;
+        }
+
+        // Close the list and add input colon
+        printf("): ");
+
+        fgets(input_buffer, 255, stdin);
+        choice = toupper(input_buffer[0]);
+
+        // if the length is 2 (one character plus newline)
+        if (strlen(input_buffer) == 2) {
+            // check if the choice is valid and unused
+            if (choice == '1' && scorecard->aces == -1) {
+                valid_choice = true;
+            }
+            else if (choice == '2' && scorecard->twos == -1) {
+                valid_choice = true;
+            }
+            else if (choice == '3' && scorecard->threes == -1) {
+                valid_choice = true;
+            }
+            else if (choice == '4' && scorecard->fours == -1) {
+                valid_choice = true;
+            }
+            else if (choice == '5' && scorecard->fives == -1) {
+                valid_choice = true;
+            }
+            else if (choice == '6' && scorecard->sixes == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'T' && scorecard->three_of_a_kind == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'F' && scorecard->four_of_a_kind == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'H' && scorecard->full_house == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'S' && scorecard->small_straight == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'L' && scorecard->large_straight == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'Y' && scorecard->yahtzee == -1) {
+                valid_choice = true;
+            }
+            else if (choice == 'C' && scorecard->chance == -1) {
+                valid_choice = true;
+            }
+            else {
+                printf("Invalid choice!  Please try again.\n");
+            }
+        }
+        else {
+            printf("Invalid choice!  Please try again.\n");
+        }
+    }
+
+    return choice;
+}
+
+void update_scorecard(scorecard_type* scorecard, char scorecard_choice, unsigned int* dice) {
+    // score the user-indicated line with a value of +1
+    // If user chose Aces
+    if (scorecard_choice == '1') {
+        // Assign score of 1
+        scorecard->aces = 1;
+    }
+    else if (scorecard_choice == '2') {
+        scorecard->twos = 1;
+    }
+    else if (scorecard_choice == '3') {
+        scorecard->threes = 1;
+    }
+    else if (scorecard_choice == '4') {
+        scorecard->fours = 1;
+    }
+    else if (scorecard_choice == '5') {
+        scorecard->fives = 1;
+    }
+    else if (scorecard_choice == '6') {
+        scorecard->sixes = 1;
+    }
+    else if (scorecard_choice == 'T') {
+        scorecard->three_of_a_kind = 1;
+    }
+    else if (scorecard_choice == 'F') {
+        scorecard->four_of_a_kind = 1;
+    }
+    else if (scorecard_choice == 'H') {
+        scorecard->full_house = 1;
+    }
+    else if (scorecard_choice == 'S') {
+        scorecard->small_straight = 1;
+    }
+    else if (scorecard_choice == 'L') {
+        scorecard->large_straight = 1;
+    }
+    else if (scorecard_choice == 'Y') {
+        scorecard->yahtzee = 1;
+    }
+    else if (scorecard_choice == 'C') {
+        scorecard->chance = 1;
+    }
+
+    // compute upper subtotal
+    scorecard->upper_subtotal = 0;
+    if (scorecard->aces != -1) {
+        scorecard->upper_subtotal += scorecard->aces;
+    }
+    if (scorecard->twos != -1) {
+        scorecard->upper_subtotal += scorecard->twos;
+    }
+    if (scorecard->threes != -1) {
+        scorecard->upper_subtotal += scorecard->threes;
+    }
+    if (scorecard->fours != -1) {
+        scorecard->upper_subtotal += scorecard->fours;
+    }
+    if (scorecard->fives != -1) {
+        scorecard->upper_subtotal += scorecard->fives;
+    }
+    if (scorecard->sixes != -1) {
+        scorecard->upper_subtotal += scorecard->sixes;
+    }
+
+    // compute upper total (subtotal + bonus)
+    scorecard->upper_total = scorecard->upper_subtotal + scorecard->upper_bonus;
+
+    // compute lower subtotal
+    // Reset lower total before summing
+    scorecard->lower_total = 0;
+    if (scorecard->three_of_a_kind != -1) {
+        scorecard->lower_total += scorecard->three_of_a_kind;
+    }
+    if (scorecard->four_of_a_kind != -1) {
+        scorecard->lower_total += scorecard->four_of_a_kind;
+    }
+    if (scorecard->full_house != -1) {
+        scorecard->lower_total += scorecard->full_house;
+    }
+    if (scorecard->small_straight != -1) {
+        scorecard->lower_total += scorecard->small_straight;
+    }
+    if (scorecard->large_straight != -1) {
+        scorecard->lower_total += scorecard->large_straight;
+    }
+    if (scorecard->yahtzee != -1) {
+        scorecard->lower_total += scorecard->yahtzee;
+    }
+    if (scorecard->chance != -1) {
+        scorecard->lower_total += scorecard->chance;
+    }
+
+    // compute grand total
+    scorecard->grand_total = scorecard->upper_total + scorecard->lower_total;
+}
+
+bool scorecard_is_full(const scorecard_type* scorecard) {
+    // check if all categories are used (not equal to -1)
+    if (scorecard->aces != -1 &&
+        scorecard->twos != -1 &&
+        scorecard->threes != -1 &&
+        scorecard->fours != -1 &&
+        scorecard->fives != -1 &&
+        scorecard->sixes != -1 &&
+        scorecard->three_of_a_kind != -1 &&
+        scorecard->four_of_a_kind != -1 &&
+        scorecard->full_house != -1 &&
+        scorecard->small_straight != -1 &&
+        scorecard->large_straight != -1 &&
+        scorecard->yahtzee != -1 &&
+        scorecard->chance != -1) {
+        return true;
+        }
+
+    return false;
 }
