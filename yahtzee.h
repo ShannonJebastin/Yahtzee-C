@@ -106,16 +106,79 @@ char get_scorecard_choice(const scorecard_type* scorecard);
 /**
  * @brief Updates the scorecard based on the user's chosen scoring category.
  * @param scorecard a pointer to the scorecard_type structure being updated.
- * @param scorecard_choice a character representing the category the player selected (e.g., '1', 'T', 'Y')
+ * @param scorecard_choice a character representing the category the player selected (e.g., '1', 'T', 'Y').
  * @param dice pointer to an array of 5 dice values.
  */
 void update_scorecard(scorecard_type* scorecard, char scorecard_choice, unsigned int* dice);
 
 /**
  * @brief Determines whether all scorecard categories have been used.
- * @param scorecard a pointer to the scorecard_type structure containing category values
+ * @param scorecard a pointer to the scorecard_type structure containing category values.
  * @return true if every category has been used (no category equals -1), false otherwise.
  */
 bool scorecard_is_full(const scorecard_type* scorecard);
+
+/**
+ * @brief Sorts an array of dice values in ascending order using selection sort.
+ * @param dice Pointer to an array of NUM_DICE unsigned integers to be sorted.
+ */
+void sort_dice(unsigned int* dice);
+
+/**
+ * @brief Calculates the score for a specific upper section category.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @param value The dice value to score (1-6).
+ * @return The total score (count of matching dice * value), or 0 if no matches.
+ */
+int score_upper_value(const unsigned int* dice, unsigned int value);
+
+/**
+ * @brief Calculates the score for three of a kind.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return The sum of all dice if three of a kind exists, otherwise 0.
+ */
+int score_three_of_a_kind(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for four of a kind.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return The sum of all dice if four of a kind exists, otherwise 0.
+ */
+int score_four_of_a_kind(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for a full house.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return 25 if a full house pattern exists, otherwise 0.
+ */
+int score_full_house(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for a small straight.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return 30 if a small straight exists, otherwise 0.
+ */
+int score_small_straight(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for a large straight.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return 40 if a large straight exists, otherwise 0.
+ */
+int score_large_straight(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for a Yahtzee.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return 50 if all dice match (Yahtzee), otherwise 0.
+ */
+int score_yahtzee(const unsigned int* dice);
+
+/**
+ * @brief Calculates the score for the chance category.
+ * @param dice Pointer to a constant array of NUM_DICE unsigned integers.
+ * @return Sum of all the dice values.
+ */
+int score_chance(const unsigned int* dice);
 
 #endif

@@ -56,13 +56,7 @@ void display_title() {
     printf("║      ██    ██   ██ ██   ██    ██    ███████ ███████ ███████   ║\n");
     printf("║                                                               ║\n");
     printf("╚═══════════════════════════════════════════════════════════════╝\n\n");
-    printf("hello :) - shannon\n\n");
-    printf(" - Roll 5 dice each turn.\n");
-    printf(" - You may reroll any dice up to two times.\n");
-    printf(" - Choose one category to score each round.\n");
-    printf(" - Each category can be used only once.\n");
-    printf(" - Highest total score wins!\n");
-    printf("═══════════════════════════════════════════════════════════════\n");
+    printf("Thank you for this semester!\n\n");
 }
 void display_dice(const unsigned int* dice) {
     // [
@@ -537,43 +531,43 @@ void update_scorecard(scorecard_type* scorecard, char scorecard_choice, unsigned
     // If user chose Aces
     if (scorecard_choice == '1') {
         // Assign score of 1
-        scorecard->aces = 1;
+        scorecard->aces = score_upper_value(dice, 1);
     }
     else if (scorecard_choice == '2') {
-        scorecard->twos = 1;
+        scorecard->twos = score_upper_value(dice, 2);
     }
     else if (scorecard_choice == '3') {
-        scorecard->threes = 1;
+        scorecard->threes = score_upper_value(dice, 3);
     }
     else if (scorecard_choice == '4') {
-        scorecard->fours = 1;
+        scorecard->fours = score_upper_value(dice, 4);
     }
     else if (scorecard_choice == '5') {
-        scorecard->fives = 1;
+        scorecard->fives = score_upper_value(dice, 5);
     }
     else if (scorecard_choice == '6') {
-        scorecard->sixes = 1;
+        scorecard->sixes = score_upper_value(dice, 6);
     }
     else if (scorecard_choice == 'T') {
-        scorecard->three_of_a_kind = 1;
+        scorecard->three_of_a_kind = score_three_of_a_kind(dice);
     }
     else if (scorecard_choice == 'F') {
-        scorecard->four_of_a_kind = 1;
+        scorecard->four_of_a_kind = score_four_of_a_kind(dice);
     }
     else if (scorecard_choice == 'H') {
-        scorecard->full_house = 1;
+        scorecard->full_house = score_full_house(dice);
     }
     else if (scorecard_choice == 'S') {
-        scorecard->small_straight = 1;
+        scorecard->small_straight = score_small_straight(dice);
     }
     else if (scorecard_choice == 'L') {
-        scorecard->large_straight = 1;
+        scorecard->large_straight = score_large_straight(dice);
     }
     else if (scorecard_choice == 'Y') {
-        scorecard->yahtzee = 1;
+        scorecard->yahtzee = score_yahtzee(dice);
     }
     else if (scorecard_choice == 'C') {
-        scorecard->chance = 1;
+        scorecard->chance = score_chance(dice);
     }
 
     // compute upper subtotal
@@ -595,6 +589,14 @@ void update_scorecard(scorecard_type* scorecard, char scorecard_choice, unsigned
     }
     if (scorecard->sixes != -1) {
         scorecard->upper_subtotal += scorecard->sixes;
+    }
+
+    // compute upper bonus (35 points if subtotal >= 63)
+    if (scorecard->upper_subtotal >= 63) {
+        scorecard->upper_bonus = 35;
+    }
+    else {
+        scorecard->upper_bonus = 0;
     }
 
     // compute upper total (subtotal + bonus)
@@ -644,8 +646,247 @@ bool scorecard_is_full(const scorecard_type* scorecard) {
         scorecard->large_straight != -1 &&
         scorecard->yahtzee != -1 &&
         scorecard->chance != -1) {
-        return true;
+            return true;
         }
 
     return false;
+}
+
+void sort_dice(unsigned int* dice){
+    for (size_t i = 0; i < NUM_DICE - 1; i++) {
+        size_t min_index = i;
+        for (size_t j = i + 1; j < NUM_DICE; j++) {
+            if (dice[j] < dice[min_index]) {
+                min_index = j;
+            }
+        }
+        if (min_index != i) {
+            unsigned int temp = dice[i];
+            dice[i] = dice[min_index];
+            dice[min_index] = temp;
+        }
+
+    }
+}
+
+int score_upper_value(const unsigned int* dice, unsigned int value) {
+    unsigned int count = 0;
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        if (dice[i] == value) {
+            count++;
+        }
+    }
+    return count * value;
+}
+
+int score_three_of_a_kind(const unsigned int* dice) {
+    // maybe create a copy of the dice to sort
+    // don't forget to use NUM_DICE instead of 5
+    unsigned int sorted_dice[NUM_DICE];
+    // for statement to fill the dice
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sorted_dice[i] = dice[i];
+    }
+
+    // now sort the copied dice
+    sort_dice(sorted_dice);
+
+    // check if there are three in a row that are the same value
+    // check index 0,1,2
+    if (sorted_dice[0] == sorted_dice[1] && sorted_dice[1] == sorted_dice[2]) {
+        int sum = 0;
+        for (size_t i = 0; i < NUM_DICE; i++) {
+            sum += sorted_dice[i];
+        }
+        return sum;
+    }
+
+    // check index 1,2,3
+    else if (sorted_dice[1] == sorted_dice[2] && sorted_dice[2] == sorted_dice[3]) {
+        int sum = 0;
+        for (size_t i = 0; i < NUM_DICE; i++) {
+            sum += sorted_dice[i];
+        }
+        return sum;
+    }
+
+    // check index 2,3,4
+    else if (sorted_dice[2] == sorted_dice[3] && sorted_dice[3] == sorted_dice[4]) {
+        int sum = 0;
+        for (size_t i = 0; i < NUM_DICE; i++) {
+            sum += sorted_dice[i];
+        }
+        return sum;
+    }
+    // if none found
+    return 0;
+}
+
+int score_four_of_a_kind(const unsigned int* dice) {
+    // create a copy of the dice  to sort
+    unsigned int sorted_dice[NUM_DICE];
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sorted_dice[i] = dice[i];
+    }
+
+    // sort the copied dice array
+    sort_dice(sorted_dice);
+
+    // check if there are four in a row that are the same
+    // check positions 0, 1, 2, 3
+    if (sorted_dice[0] == sorted_dice[1] &&
+        sorted_dice[1] == sorted_dice[2] &&
+        sorted_dice[2] == sorted_dice[3]) {
+        // sum all dice
+        int sum = 0;
+        for (size_t i = 0; i < NUM_DICE; i++) {
+            sum += sorted_dice[i];
+        }
+        return sum;
+        }
+    // check positions 1, 2, 3, 4
+    else if (sorted_dice[1] == sorted_dice[2] &&
+             sorted_dice[2] == sorted_dice[3] &&
+             sorted_dice[3] == sorted_dice[4]) {
+        // sum all dice
+        int sum = 0;
+        for (size_t i = 0; i < NUM_DICE; i++) {
+            sum += sorted_dice[i];
+        }
+        return sum;
+             }
+
+    // if no four of a kind found
+    return 0;
+}
+
+int score_full_house(const unsigned int* dice) {
+    // create a copy of the dice array to sort
+    unsigned int sorted_dice[NUM_DICE];
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sorted_dice[i] = dice[i];
+    }
+
+    // sort the copied array
+    sort_dice(sorted_dice);
+
+    // full house is
+    // pattern 1: AAA BB
+    // pattern 2: AA BBB
+
+    // so pattern 1: positions 0,1,2 are the same AND positions 3,4 are the same
+    if (sorted_dice[0] == sorted_dice[1] &&
+        sorted_dice[1] == sorted_dice[2] &&
+        sorted_dice[3] == sorted_dice[4] &&
+        sorted_dice[2] != sorted_dice[3]) {
+        // score of 25? check
+        return 25;
+        }
+    // so pattern 2: positions 0,1 are the same AND positions 2,3,4 are the same
+    else if (sorted_dice[0] == sorted_dice[1] &&
+             sorted_dice[2] == sorted_dice[3] &&
+             sorted_dice[3] == sorted_dice[4] &&
+             sorted_dice[1] != sorted_dice[2]) {
+        return 25;
+             }
+
+    // no full house found
+    return 0;
+}
+
+int score_small_straight(const unsigned int* dice) {
+    // create a copy of the dice array to sort
+    unsigned int sorted_dice[NUM_DICE];
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sorted_dice[i] = dice[i];
+    }
+
+    // sort the copied array
+    sort_dice(sorted_dice);
+
+    // small straight is 4 consecutive numbers
+    // possible small straights: 1-2-3-4, 2-3-4-5, 3-4-5-6
+
+    // check for consecutive runs of 4
+    // we need to check if there are 4 consecutive different values
+
+    // create array to track which values are present
+    bool has_value[7] = {false}; // index 0 unused, 1-6 for dice values
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        // change the value from false to true if this number is there
+        // otherwise stays false
+        has_value[sorted_dice[i]] = true;
+    }
+
+    // check for 1-2-3-4
+    if (has_value[1] && has_value[2] && has_value[3] && has_value[4]) {
+        return 30;
+    }
+    // check for 2-3-4-5
+    if (has_value[2] && has_value[3] && has_value[4] && has_value[5]) {
+        return 30;
+    }
+    // check for 3-4-5-6
+    if (has_value[3] && has_value[4] && has_value[5] && has_value[6]) {
+        return 30;
+    }
+
+    // no small straight found
+    return 0;
+}
+
+int score_large_straight(const unsigned int* dice) {
+    // create a copy of the dice array to sort
+    unsigned int sorted_dice[NUM_DICE];
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sorted_dice[i] = dice[i];
+    }
+
+    // sort the copied array
+    sort_dice(sorted_dice);
+
+    // large straight is 5 consecutive numbers
+    // possible large straights: 1-2-3-4-5 or 2-3-4-5-6
+
+    // check for 1-2-3-4-5
+    if (sorted_dice[0] == 1 &&
+        sorted_dice[1] == 2 &&
+        sorted_dice[2] == 3 &&
+        sorted_dice[3] == 4 &&
+        sorted_dice[4] == 5) {
+        return 40;
+        }
+    // check for 2-3-4-5-6
+    else if (sorted_dice[0] == 2 &&
+             sorted_dice[1] == 3 &&
+             sorted_dice[2] == 4 &&
+             sorted_dice[3] == 5 &&
+             sorted_dice[4] == 6) {
+        return 40;
+             }
+
+    // no large straight found
+    return 0;
+}
+
+int score_yahtzee(const unsigned int* dice) {
+    // yahtzee is all 5 dice showing the same value
+    // check if all dice are equal to the first die
+    for (size_t i = 1; i < NUM_DICE; i++) {
+        if (dice[i] != dice[0]) {
+            // not a yahtzee
+            return 0;
+        }
+    }
+
+    // all dice are the same
+    return 50;
+}
+int score_chance(const unsigned int* dice) {
+    // chance is just the sum of all dice
+    int sum = 0;
+    for (size_t i = 0; i < NUM_DICE; i++) {
+        sum += dice[i];
+    }
+    return sum;
 }
