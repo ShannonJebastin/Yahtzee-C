@@ -15,22 +15,22 @@
  * - Unsigned integer members track totals and subtotals.
  */
 typedef struct {
-    int aces;                       /**< Score for Aces category (-1 if unused) */
-    int twos;                       /**< Score for Twos category (-1 if unused) */
-    int threes;                     /**< Score for Threes category (-1 if unused) */
-    int fours;                      /**< Score for Fours category (-1 if unused) */
-    int fives;                      /**< Score for Fives category (-1 if unused) */
-    int sixes;                      /**< Score for Sixes category (-1 if unused) */
+    int aces;                       /**< Score for Aces category */
+    int twos;                       /**< Score for Twos category */
+    int threes;                     /**< Score for Threes category */
+    int fours;                      /**< Score for Fours category */
+    int fives;                      /**< Score for Fives category */
+    int sixes;                      /**< Score for Sixes category */
     unsigned int upper_subtotal;    /**< Sum of upper section scores */
-    unsigned int upper_bonus;       /**< Upper section bonus (if applicable) */
-    int three_of_a_kind;            /**< Score for Three of a Kind (-1 if unused) */
-    int four_of_a_kind;             /**< Score for Four of a Kind (-1 if unused) */
-    int full_house;                 /**< Score for Full House (-1 if unused) */
-    int small_straight;             /**< Score for Small Straight (-1 if unused) */
-    int large_straight;             /**< Score for Large Straight (-1 if unused) */
-    int yahtzee;                    /**< Score for Yahtzee (-1 if unused) */
-    int chance;                     /**< Score for Chance (-1 if unused) */
-    unsigned int upper_total;       /**< Upper section total (subtotal + bonus) */
+    unsigned int upper_bonus;       /**< Upper section bonus */
+    int three_of_a_kind;            /**< Score for Three of a Kind */
+    int four_of_a_kind;             /**< Score for Four of a Kind */
+    int full_house;                 /**< Score for Full House */
+    int small_straight;             /**< Score for Small Straight */
+    int large_straight;             /**< Score for Large Straight */
+    int yahtzee;                    /**< Score for Yahtzee */
+    int chance;                     /**< Score for Chance */
+    unsigned int upper_total;       /**< Upper section total */
     unsigned int lower_total;       /**< Lower section total */
     unsigned int grand_total;       /**< Grand total of the scorecard */
 } scorecard_type;
