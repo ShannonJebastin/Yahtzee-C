@@ -56,7 +56,7 @@ void display_title() {
     printf("║      ██    ██   ██ ██   ██    ██    ███████ ███████ ███████   ║\n");
     printf("║                                                               ║\n");
     printf("╚═══════════════════════════════════════════════════════════════╝\n\n");
-    printf("Thank you for this semester!\n\n");
+    printf("\n");
 }
 void display_dice(const unsigned int* dice) {
     // [

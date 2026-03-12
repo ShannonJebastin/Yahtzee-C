@@ -1,7 +1,7 @@
 /**
  * @file yahtzee.h
  * @brief Function declarations for the Yahtzee program.
- * @author Shannon Jebastin
+ * @author Shannon Calista Jebastin Samson
  */
 
 #ifndef YAHTZEE_H
